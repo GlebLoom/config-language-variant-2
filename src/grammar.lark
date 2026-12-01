@@ -1,0 +1,51 @@
+?start: program
+
+program: item*
+
+?item: def_stmt
+     | value
+
+def_stmt: "(def" NAME value ")" ";"
+
+?value: number
+      | array
+      | dict
+      | NAME
+      | const_expr
+
+const_expr: "!(" expr ")"
+
+?expr: expr "+" term   -> add
+     | expr "-" term   -> sub
+     | term
+
+?term: term "*" factor -> mul
+     | factor
+
+?factor: number
+       | int_lit
+       | NAME
+       | array
+       | dict
+       | sort_call
+       | "(" expr ")"
+
+int_lit: INT
+
+sort_call: "sort" "(" value ")"
+
+array: "{" [value ("," value)*] "}"
+
+dict: "([" [pair ("," pair)*] "])"
+
+pair: NAME ":" value
+
+number: NUMBER
+
+NUMBER: /[+-]?\d+\.\d+/
+INT: /[+-]?\d+/
+NAME: /[a-zA-Z]+/
+
+COMMENT: /=begin[\s\S]*?=cut/
+%ignore COMMENT
+%ignore /[ \t\r\n]+/
